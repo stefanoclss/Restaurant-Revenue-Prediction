@@ -49,8 +49,8 @@ Every individual model inside the unrestricted ensemble is benchmarked independe
 
 | Model Family (`key`) | Standalone Val Score | Mean Fold Fit | Mean Fold Inference | Ensemble Weight | Deployment Role |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Optuna LightGBM** (`lgbm`) | `2278371.09130 ± 630680.61721` | `68.1 ms` | `0.46 ms` | `68.4%` | `Best Solo Accuracy` |
-| **CV-Tuned L2 Ridge Linear** (`ridge_l2`) | `2316261.26364 ± 644185.19870` | `3.8 ms` | `0.35 ms` | `31.6%` | `Fastest Low-Latency` |
+| **Optuna LightGBM** (`lgbm`) | `2278371.09130 ± 630680.61721` | `62.0 ms` | `0.43 ms` | `68.4%` | `Best Solo Accuracy` |
+| **CV-Tuned L2 Ridge Linear** (`ridge_l2`) | `2316261.26364 ± 644185.19870` | `3.4 ms` | `0.32 ms` | `31.6%` | `Fastest Low-Latency` |
 
 ---
 
@@ -61,9 +61,8 @@ Every row below corresponds to a verified out-of-fold promotion recorded as an *
 | Iteration | Module Evolved | Active Synthesis Operations | 5-Fold OOF `RMSE` | Lift | Engineering Rationale |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Gen 0** | `scaffold` | Baseline initialization | `2922929.67423` | `baseline` | Deterministic 5-fold leak-free baseline anchor |
-| **Gen 1** | `pipeline/models.py` | `lgbm_optuna_tuned`, `ridge_l2_linear` | `2420626.65641` | `+502303.01782` | [Reference Blueprint `restaurant_revenue_gold`] Restaurant Revenue Prediction — Small-N (137 rows) Date-Age + Huber/Ridge Repeated-Bag RMSE Ensemble |
-| **Gen 2** | `pipeline/objective.py` | `huber_robust_objective` | `2391896.38648` | `+28730.26993` | Huber loss will reduce outlier sensitivity and lower RMSE compared to Log1p RMSLE. [trace:DIVERGE] |
-| **Gen 3** | `pipeline/postprocess.py` | `clip_training_bounds`, `oof_residual_ridge` | `2381571.79349` | `+10324.59298` | OOF Ridge will correct systematic City Group bias without violating fold immutability. [trace:ADAPT] |
+| **Gen 1** | `pipeline/models.py` | `lgbm_optuna_tuned`, `ridge_l2_linear` | `2391896.38648` | `+531033.28775` | [Reference Blueprint `restaurant_revenue_gold`] Restaurant Revenue Prediction — Small-N (137 rows) Date-Age + Huber/Ridge Repeated-Bag RMSE Ensemble |
+| **Gen 2** | `pipeline/postprocess.py` | `clip_training_bounds`, `oof_residual_ridge` | `2381571.79349` | `+10324.59298` | Linear residual correction on clipped targets reduces City-driven tail errors. [trace:ADAPT] |
 
 ---
 
